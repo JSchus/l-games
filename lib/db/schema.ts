@@ -1,4 +1,4 @@
-import { boolean, index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 /** Real-money Monster Packs deals: one row per Stripe Checkout session. */
 export const gamePurchases = pgTable(
@@ -40,3 +40,87 @@ export const gameIdeas = pgTable(
   (t) => [index("game_ideas_created_idx").on(t.createdAt), index("game_ideas_device_idx").on(t.deviceId, t.createdAt)],
 );
 export type GameIdea = typeof gameIdeas.$inferSelect;
+
+/** Raise, Buy, Battle players. No email or real names: a made-up username and a hashed password. */
+export const rbbPlayers = pgTable(
+  "rbb_players",
+  {
+    id: text("id").primaryKey(),
+    /** As typed (for display); `usernameKey` is the lower-case copy that must be unique. */
+    username: text("username").notNull(),
+    usernameKey: text("username_key").notNull(),
+    /** scrypt$<salt>$<hash>, never the password itself. */
+    passwordHash: text("password_hash").notNull(),
+    silver: integer("silver").notNull().default(50),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("rbb_players_username_key_idx").on(t.usernameKey), index("rbb_players_created_idx").on(t.createdAt)],
+);
+export type RbbPlayer = typeof rbbPlayers.$inferSelect;
+
+/** Signed-in browsers: only a hash of each session token is stored. */
+export const rbbSessions = pgTable(
+  "rbb_sessions",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    playerId: text("player_id")
+      .notNull()
+      .references(() => rbbPlayers.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("rbb_sessions_player_idx").on(t.playerId)],
+);
+
+/** Each player's dragons: one per kind, growing by XP. */
+export const rbbDragons = pgTable(
+  "rbb_dragons",
+  {
+    id: text("id").primaryKey(),
+    playerId: text("player_id")
+      .notNull()
+      .references(() => rbbPlayers.id, { onDelete: "cascade" }),
+    species: integer("species").notNull(),
+    xp: integer("xp").notNull().default(0),
+    /** Last free training, so training has a short wait between goes. */
+    trainedAt: timestamp("trained_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("rbb_dragons_player_species_idx").on(t.playerId, t.species)],
+);
+export type RbbDragon = typeof rbbDragons.$inferSelect;
+
+/** Fight requests between friends. The battle is worked out on the server when accepted. */
+export const rbbFights = pgTable(
+  "rbb_fights",
+  {
+    id: text("id").primaryKey(),
+    fromPlayer: text("from_player")
+      .notNull()
+      .references(() => rbbPlayers.id, { onDelete: "cascade" }),
+    toPlayer: text("to_player")
+      .notNull()
+      .references(() => rbbPlayers.id, { onDelete: "cascade" }),
+    fromDragon: integer("from_dragon").notNull(),
+    toDragon: integer("to_dragon"),
+    /** pending, done, declined */
+    status: text("status").notNull().default("pending"),
+    /** The battle, for both players to watch. */
+    result: jsonb("result"),
+    winner: text("winner"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (t) => [index("rbb_fights_to_idx").on(t.toPlayer, t.status), index("rbb_fights_from_idx").on(t.fromPlayer, t.createdAt)],
+);
+export type RbbFight = typeof rbbFights.$inferSelect;
+
+/** Wrong passwords, to slow down guessing. */
+export const rbbLoginFails = pgTable(
+  "rbb_login_fails",
+  {
+    id: text("id").primaryKey(),
+    usernameKey: text("username_key").notNull(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("rbb_login_fails_idx").on(t.usernameKey, t.at)],
+);
