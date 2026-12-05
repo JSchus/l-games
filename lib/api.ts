@@ -16,7 +16,8 @@ export async function parseJson<S extends z.ZodType>(req: Request, schema: S): P
     throw new HttpError(400, "Invalid JSON");
   });
   const parsed = schema.safeParse(body);
-  if (!parsed.success) throw new HttpError(400, z.prettifyError(parsed.error));
+  // The first problem, in plain words (players see these messages).
+  if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? "Please check what you typed.");
   return parsed.data;
 }
 

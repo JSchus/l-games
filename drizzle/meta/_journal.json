@@ -15,6 +15,13 @@
       "when": 1795810031555,
       "tag": "0001_game_ideas",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796441677238,
+      "tag": "0002_raise_buy_battle",
+      "breakpoints": true
     }
   ]
 }

@@ -5,7 +5,16 @@ A small arcade of kids' games at https://schuster.me/l-games (this Vercel projec
 - `app/`: the arcade page, the store terms page, the "Create a new game" page (`app/create/`) and the APIs (Monster Packs store, `api/ideas`).
 - `public/<slug>/`: each game (static files).
 - `lib/`: the games list, store deals and prices, Stripe, database, and for "Create a new game": the lessons (`lessons.ts`), questions (`ideas.ts`), form check (`idea-schema.ts`) and review email (`idea-email.ts`, `mailer.ts`).
-- `tests/`: Vitest (game rules, store, ideas, site checks). `TEST_DATABASE_URL=postgres://… pnpm test tests/*.int.test.ts` for the database tests.
+- `tests/`: Vitest (game rules, store, ideas, site checks). `TEST_DATABASE_URL=postgres://… pnpm test tests/*.int.test.ts` for the database tests (including the whole Raise, Buy, Battle flow).
+
+## Raise, Buy, Battle (accounts)
+
+`/l-games/raise-buy-battle`, from an idea sent through "Create a new game": raise 20 original dragons in 20 worlds, buy eggs and dragon fruit with silver dollars, battle rivals, and send fight requests to friends by username.
+
+- **Accounts:** a made-up username (3–16 letters, numbers or _) and a password, plus a "a grown-up said I can" tick. No email or real names, so a forgotten password can't be reset. Passwords are scrypt-hashed; sessions are a random token in an HttpOnly cookie (only its hash is stored, 30 days). 10 wrong passwords per username per 15 minutes, 30 new accounts per hour.
+- **Server-side rules:** `lib/dragons.ts` (species, levels, prices, seeded battles), `lib/db/rbb-store.ts` (silver and XP change in single SQL updates, so double taps can't spend twice), `app/api/rbb/{signup,login,logout,state,play,fights,fights/[id]}`. Tables `rbb_players`, `rbb_sessions`, `rbb_dragons`, `rbb_fights`, `rbb_login_fails` (migration 0002).
+- **Friends:** fight requests only (20 a day, 3 waiting per friend), no chat. The battle is worked out on the server when the friend accepts; the winner gets 25 silver and the other player 5.
+- Needs `DATABASE_URL`; without it the game says it opens soon.
 
 ## Create a new game
 
