@@ -22,6 +22,13 @@
       "when": 1796441677238,
       "tag": "0002_raise_buy_battle",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796585487322,
+      "tag": "0003_game_updates",
+      "breakpoints": true
     }
   ]
 }

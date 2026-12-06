@@ -20,6 +20,9 @@ export default function CreatePage() {
         </div>
         <h1>Create a new game</h1>
         <p className="dim">Answer 4 quick questions, describe your game, and send it in to be built!</p>
+        <p className="dim small">
+          Want to change a game that&apos;s already here? <a href="/l-games/update">Suggest an update</a>
+        </p>
       </header>
       <CreateGame />
     </main>

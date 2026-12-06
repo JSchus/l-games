@@ -35,6 +35,9 @@ export default function GamesPage() {
         <a href="/l-games/create" className="create-link">
           🎨 Create a new game
         </a>
+        <a href="/l-games/update" className="create-link">
+          🛠️ Suggest an update
+        </a>
       </footer>
     </main>
   );
