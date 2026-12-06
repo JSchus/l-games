@@ -16,6 +16,10 @@ A small arcade of kids' games at https://schuster.me/l-games (this Vercel projec
 - **Friends:** fight requests only (20 a day, 3 waiting per friend), no chat. The battle is worked out on the server when the friend accepts; the winner gets 25 silver and the other player 5.
 - Needs `DATABASE_URL`; without it the game says it opens soon.
 
+## Suggest an update
+
+`/l-games/update` asks for changes to games that are already here: pick a game, pick a kind of update (add something new, harder, easier, rewards, looks or sounds, controls, fix something, other; each with a design tip), then write directions. Tapping a ready-made suggestion for that game (`SUGGESTIONS` in `lib/updates.ts`) starts the box from it. A short checklist helps write clear directions. Requests are logged in `game_updates` and emailed to `IDEAS_EMAIL_TO`, with limits of 5 per device and 30 in total per hour. It shows the same game-design lessons as "Create a new game", and the visit count is shared. `?game=<slug>` opens it with that game already picked.
+
 ## Create a new game
 
 `/l-games/create` teaches game design and collects ideas:

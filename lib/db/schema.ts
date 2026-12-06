@@ -124,3 +124,21 @@ export const rbbLoginFails = pgTable(
   },
   (t) => [index("rbb_login_fails_idx").on(t.usernameKey, t.at)],
 );
+
+/** Update and change requests for existing games, from the "Suggest an update" page. */
+export const gameUpdates = pgTable(
+  "game_updates",
+  {
+    id: text("id").primaryKey(),
+    /** The game's slug, e.g. "monster-packs". */
+    game: text("game").notNull(),
+    kind: text("kind").notNull(),
+    directions: text("directions").notNull(),
+    /** Random id the page keeps on the device (no names or accounts); used to stop floods. */
+    deviceId: text("device_id").notNull(),
+    emailed: boolean("emailed").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("game_updates_created_idx").on(t.createdAt), index("game_updates_device_idx").on(t.deviceId, t.createdAt)],
+);
+export type GameUpdate = typeof gameUpdates.$inferSelect;

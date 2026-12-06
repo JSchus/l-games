@@ -36,3 +36,27 @@ describe.skipIf(!url)("game ideas SQL (Postgres)", async () => {
     expect(await dbIdeaLog.count(new Date(Date.now() + 60_000), device)).toBe(0);
   });
 });
+
+describe.skipIf(!url)("game update requests SQL (Postgres)", async () => {
+  process.env.DATABASE_URL = url;
+  const { db } = await import("@/lib/db");
+  const { gameUpdates } = await import("@/lib/db/schema");
+  const { dbUpdateLog } = await import("@/lib/db/update-store");
+  const { eq } = await import("drizzle-orm");
+  const device = randomUUID();
+  const id = randomUUID();
+
+  afterAll(async () => {
+    await db().delete(gameUpdates).where(eq(gameUpdates.deviceId, device));
+  });
+
+  it("stores update requests, marks them emailed and counts them per device", async () => {
+    const hourAgo = new Date(Date.now() - 3_600_000);
+    await dbUpdateLog.add({ id, game: "the-game", kind: "new", directions: "Add glass blocks to build windows with.", deviceId: device });
+    await dbUpdateLog.markEmailed(id);
+    const [row] = await db().select().from(gameUpdates).where(eq(gameUpdates.id, id));
+    expect(row).toMatchObject({ game: "the-game", kind: "new", emailed: true });
+    expect(await dbUpdateLog.count(hourAgo, device)).toBe(1);
+  });
+});
+

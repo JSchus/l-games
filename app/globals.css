@@ -48,6 +48,11 @@ a { color: inherit; }
 .field input, .field textarea { font: inherit; font-weight: 400; color: inherit; background: #14102a; border: 2px solid #ffffff22; border-radius: 12px; padding: 10px 12px; width: 100%; }
 .field input:focus, .field textarea:focus { outline: none; border-color: #ffcf3d; }
 .field small { font-weight: 400; }
+.suggestions { display: grid; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: inherit; font-size: 0.9rem; color: inherit; text-align: left; padding: 8px 12px; border-radius: 999px; border: 1px dashed #ffcf3d88; background: #ffcf3d12; cursor: pointer; }
+.chip:hover { background: #ffcf3d26; }
+.prompts { margin: 6px 0 0; padding-left: 1.3rem; display: grid; gap: 2px; }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .error { color: #ff9a9a; font-weight: 700; }
 .done { display: grid; gap: 12px; text-align: center; justify-items: center; }
