@@ -18,6 +18,20 @@ export const UPDATE_KINDS: UpdateKind[] = [
 
 /** Ready-made ideas for each game: tapping one fills in the directions box, ready to change. */
 export const SUGGESTIONS: Record<string, string[]> = {
+  "goal-rush": [
+    "Let me pick which players start and who sits on the bench.",
+    "Add a cup competition with knockout rounds.",
+    "Add special skills for star players, like a curving free kick.",
+    "Let me choose my team's kit colours and badge.",
+    "Add a weekly league table with my friends' teams.",
+  ],
+  "gridiron-legends": [
+    "Let me call plays during the game, like a pass or a run.",
+    "Add a playoff bracket with more teams.",
+    "Add special skills for star players, like a super-fast receiver.",
+    "Let me choose my team's helmet colours and logo.",
+    "Add a leaderboard of the best teams among my friends.",
+  ],
   "raise-buy-battle": [
     "Let me pick a special move during battles instead of the dragons just biting.",
     "Add a dragon shop with hats and armor that make dragons stronger.",
