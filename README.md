@@ -16,6 +16,15 @@ A small arcade of kids' games at https://schuster.me/l-games (this Vercel projec
 - **Friends:** fight requests only (20 a day, 3 waiting per friend), no chat. The battle is worked out on the server when the friend accepts; the winner gets 25 silver and the other player 5.
 - Needs `DATABASE_URL`; without it the game says it opens soon.
 
+## Goal Rush and Gridiron Legends (accounts)
+
+`/l-games/goal-rush` (soccer) and `/l-games/gridiron-legends` (football), from two ideas sent through "Create a new game". They use the same L Games account as Raise, Buy, Battle.
+
+- **Your team:** a made-up team name and roster (11 soccer players, 10 football players, rated about 50–60 to start). Train players for coins (+2 rating; better players cost more), or sign new players from a market of 6 (a new player replaces your weakest in that position; a fresh set arrives after each signing).
+- **The season:** 7 matches then The Final, each harder. Before every match you pick a tactic (attack, balanced or defend), which trades scoring for defending. Wins pay coins and move you on; losses pay a few coins and you can try again. Winning The Final gives a trophy and starts a harder season.
+- **Friends:** look up a friend's team by username (name, record and players; never their coins) and challenge them with a tactic; they accept with their own. The winner gets 50 coins and the other player 10. There's no chat. Limits: 20 challenges a day, 3 waiting per friend.
+- **How it's built:** the screens are shared in `public/sports-kit/`, and each game's `logic.js` holds its name, colours and words. All rules (rosters, market, season, seeded match simulation with no draws: penalties or overtime) are in `lib/sports.ts`; data is in `lib/db/sports-store.ts` (coins, ratings and season progress change in single SQL updates, so double taps can't spend twice or skip a match); API in `app/api/sports/[sport]/{state,play,team,challenges,challenges/[id]}`. Tables `sport_teams`, `sport_players`, `sport_challenges` (migration 0004).
+
 ## Suggest an update
 
 `/l-games/update` asks for changes to games that are already here: pick a game, pick a kind of update (add something new, harder, easier, rewards, looks or sounds, controls, fix something, other; each with a design tip), then write directions. Tapping a ready-made suggestion for that game (`SUGGESTIONS` in `lib/updates.ts`) starts the box from it. A short checklist helps write clear directions. Requests are logged in `game_updates` and emailed to `IDEAS_EMAIL_TO`, with limits of 5 per device and 30 in total per hour. It shows the same game-design lessons as "Create a new game", and the visit count is shared. `?game=<slug>` opens it with that game already picked.

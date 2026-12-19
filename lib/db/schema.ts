@@ -142,3 +142,71 @@ export const gameUpdates = pgTable(
   (t) => [index("game_updates_created_idx").on(t.createdAt), index("game_updates_device_idx").on(t.deviceId, t.createdAt)],
 );
 export type GameUpdate = typeof gameUpdates.$inferSelect;
+
+/** Goal Rush and Gridiron Legends teams: one per account per sport (accounts are the shared `rbb_players`). */
+export const sportTeams = pgTable(
+  "sport_teams",
+  {
+    id: text("id").primaryKey(),
+    playerId: text("player_id")
+      .notNull()
+      .references(() => rbbPlayers.id, { onDelete: "cascade" }),
+    sport: text("sport").notNull(),
+    /** Team name from two pick lists (never typed, so always friendly). */
+    city: text("city").notNull(),
+    mascot: text("mascot").notNull(),
+    coins: integer("coins").notNull().default(200),
+    season: integer("season").notNull().default(1),
+    /** Next match in the season (0–7; 7 is the Final). */
+    stage: integer("stage").notNull().default(0),
+    wins: integer("wins").notNull().default(0),
+    losses: integer("losses").notNull().default(0),
+    trophies: integer("trophies").notNull().default(0),
+    /** Bumped on every signing, so the market shows a fresh set. */
+    marketVersion: integer("market_version").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("sport_teams_player_sport_idx").on(t.playerId, t.sport)],
+);
+export type SportTeam = typeof sportTeams.$inferSelect;
+
+/** The players in a team: one row per starting slot. Names are made up. */
+export const sportPlayers = pgTable(
+  "sport_players",
+  {
+    id: text("id").primaryKey(),
+    teamId: text("team_id")
+      .notNull()
+      .references(() => sportTeams.id, { onDelete: "cascade" }),
+    slot: integer("slot").notNull(),
+    position: text("position").notNull(),
+    name: text("name").notNull(),
+    rating: integer("rating").notNull(),
+  },
+  (t) => [uniqueIndex("sport_players_team_slot_idx").on(t.teamId, t.slot)],
+);
+export type SportPlayer = typeof sportPlayers.$inferSelect;
+
+/** Challenges between friends in a sport. The match is played on the server when accepted. */
+export const sportChallenges = pgTable(
+  "sport_challenges",
+  {
+    id: text("id").primaryKey(),
+    sport: text("sport").notNull(),
+    fromPlayer: text("from_player")
+      .notNull()
+      .references(() => rbbPlayers.id, { onDelete: "cascade" }),
+    toPlayer: text("to_player")
+      .notNull()
+      .references(() => rbbPlayers.id, { onDelete: "cascade" }),
+    fromTactic: text("from_tactic").notNull(),
+    /** pending, done, declined */
+    status: text("status").notNull().default("pending"),
+    result: jsonb("result"),
+    winner: text("winner"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (t) => [index("sport_challenges_to_idx").on(t.toPlayer, t.sport, t.status), index("sport_challenges_from_idx").on(t.fromPlayer, t.createdAt)],
+);
+export type SportChallenge = typeof sportChallenges.$inferSelect;
