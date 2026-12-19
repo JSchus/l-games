@@ -60,3 +60,58 @@ describe.skipIf(!url)("game update requests SQL (Postgres)", async () => {
   });
 });
 
+
+describe.skipIf(!url)("the inbox (Postgres)", async () => {
+  process.env.DATABASE_URL = url;
+  process.env.INBOX_PASSWORD ??= "test-inbox-password";
+  const { db } = await import("@/lib/db");
+  const { gameUpdates, gameIdeas } = await import("@/lib/db/schema");
+  const { dbUpdateLog } = await import("@/lib/db/update-store");
+  const { dbIdeaLog } = await import("@/lib/db/idea-store");
+  const { inboxItems, setStatus, sessionCookie } = await import("@/lib/inbox");
+  const status = await import("@/app/api/inbox/status/route");
+  const exportRoute = await import("@/app/api/inbox/export/route");
+  const { eq } = await import("drizzle-orm");
+  const device = randomUUID();
+  const updateId = randomUUID();
+  const ideaId = randomUUID();
+  // Worked out when used, so loading this file never checks settings (the suite is skipped without a database).
+  const cookieHeader = () => sessionCookie().split(";")[0]!;
+
+  afterAll(async () => {
+    await db().delete(gameUpdates).where(eq(gameUpdates.deviceId, device));
+    await db().delete(gameIdeas).where(eq(gameIdeas.deviceId, device));
+  });
+
+  it("lists ideas and updates, newest first, with text to paste into Claude", async () => {
+    await dbUpdateLog.add({ id: updateId, game: "race-and-stream", kind: "new", directions: "A new track at 10k subs, with a big jump.", deviceId: device });
+    await dbIdeaLog.add({ id: ideaId, kind: "sports", goal: "finish", challenge: "players", reward: "upgrades", title: "Test Cup", description: "A test idea for the inbox page.", deviceId: device });
+    const items = await inboxItems();
+    const u = items.updates.find((x) => x.id === updateId)!;
+    const i = items.ideas.find((x) => x.id === ideaId)!;
+    expect(u).toMatchObject({ status: "new", game: "race-and-stream", device: device.slice(0, 6) });
+    expect(u.copy).toContain("An update idea for an existing game");
+    expect(u.copy).toContain("A new track at 10k subs");
+    expect(i.copy).toContain("Name: Test Cup");
+  });
+
+  it("marks items planned, built or skipped (only when unlocked)", async () => {
+    expect(await setStatus("update", updateId, "planned")).toBe(true);
+    const res = await status.POST(new Request("https://x/l-games/api/inbox/status", { method: "POST", body: JSON.stringify({ type: "idea", id: ideaId, status: "built" }), headers: { cookie: cookieHeader() } }));
+    expect(res.status).toBe(200);
+    const items = await inboxItems();
+    expect(items.updates.find((x) => x.id === updateId)!.status).toBe("planned");
+    expect(items.ideas.find((x) => x.id === ideaId)!.status).toBe("built");
+    expect(await setStatus("idea", randomUUID(), "built")).toBe(false);
+  });
+
+  it("exports as JSON when unlocked, or on a Vercel preview", async () => {
+    expect((await exportRoute.GET(new Request("https://x/l-games/api/inbox/export", { headers: { cookie: cookieHeader() } }))).status).toBe(200);
+    process.env.VERCEL_ENV = "preview";
+    try {
+      expect((await exportRoute.GET(new Request("https://x/l-games/api/inbox/export"))).status).toBe(200);
+    } finally {
+      delete process.env.VERCEL_ENV;
+    }
+  });
+});

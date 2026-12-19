@@ -53,6 +53,12 @@ a { color: inherit; }
 .chip { font: inherit; font-size: 0.9rem; color: inherit; text-align: left; padding: 8px 12px; border-radius: 999px; border: 1px dashed #ffcf3d88; background: #ffcf3d12; cursor: pointer; }
 .chip:hover { background: #ffcf3d26; }
 .prompts { margin: 6px 0 0; padding-left: 1.3rem; display: grid; gap: 2px; }
+.chip.on { border-style: solid; border-color: #ffcf3d; background: #ffcf3d33; }
+.inbox .item h2 { font-size: 1.1rem; }
+.inbox .desc { white-space: pre-wrap; padding: 10px 12px; border-radius: 10px; background: #14102a; }
+.inbox .tabs-row .btn { flex: 1 1 200px; }
+.center { text-align: center; }
+.link { font: inherit; font-weight: 700; color: #ffcf3d; background: none; border: 0; padding: 4px 0; cursor: pointer; width: fit-content; text-align: left; }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .error { color: #ff9a9a; font-weight: 700; }
 .done { display: grid; gap: 12px; text-align: center; justify-items: center; }

@@ -21,6 +21,8 @@ const schema = z.object({
   RESEND_API_KEY: z.string().optional(),
   /** Sender of the idea emails; must be on a domain verified in Resend. */
   IDEAS_EMAIL_FROM: z.string().default("L Games <ideas@mail.schuster.me>"),
+  /** Password for the reviewers' inbox page (/l-games/inbox). Unset = the inbox stays locked. Never print it. */
+  INBOX_PASSWORD: z.string().min(8).optional(),
   /** Who reviews new game ideas: one or more addresses, separated by commas. */
   IDEAS_EMAIL_TO: z
     .string()
