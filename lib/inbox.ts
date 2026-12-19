@@ -25,23 +25,40 @@ const same = (a: string, b: string) => {
   return x.length === y.length && timingSafeEqual(x, y);
 };
 
-/** Is the inbox set up at all (a password in Vercel, and a database)? */
-export const inboxReady = () => !!env().INBOX_PASSWORD && !!env().DATABASE_URL;
+export const MIN_PASSWORD = 8;
 
-export function checkPassword(password: string): boolean {
-  const real = env().INBOX_PASSWORD;
-  return !!real && same(token(password), token(real));
+/** The inbox password, or undefined while it's missing or too short (then the inbox stays locked). */
+function password(): string | undefined {
+  const p = env().INBOX_PASSWORD;
+  return p && p.length >= MIN_PASSWORD ? p : undefined;
+}
+
+/** Why the inbox can't open yet, or null when it's set up. */
+export function inboxProblem(): "no-password" | "short-password" | "no-database" | null {
+  const p = env().INBOX_PASSWORD;
+  if (!p) return "no-password";
+  if (p.length < MIN_PASSWORD) return "short-password";
+  if (!env().DATABASE_URL) return "no-database";
+  return null;
+}
+
+/** Is the inbox set up (a long-enough password in Vercel, and a database)? */
+export const inboxReady = () => inboxProblem() === null;
+
+export function checkPassword(attempt: string): boolean {
+  const real = password();
+  return !!real && same(token(attempt), token(real));
 }
 
 /** The Set-Cookie header after a correct password (30 days, this site's /l-games only). */
 export function sessionCookie(): string {
-  return `${INBOX_COOKIE}=${token(env().INBOX_PASSWORD!)}; Path=/l-games; HttpOnly; Secure; SameSite=Strict; Max-Age=${30 * 86_400}`;
+  return `${INBOX_COOKIE}=${token(password()!)}; Path=/l-games; HttpOnly; Secure; SameSite=Strict; Max-Age=${30 * 86_400}`;
 }
 export const signOutCookie = () => `${INBOX_COOKIE}=; Path=/l-games; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
 
 /** Does this cookie value open the inbox? */
 export function validSession(value: string | undefined): boolean {
-  const real = env().INBOX_PASSWORD;
+  const real = password();
   return !!real && !!value && same(value, token(real));
 }
 
