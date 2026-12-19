@@ -3,7 +3,7 @@ import { and, eq, gt, sql } from "drizzle-orm";
 import { db } from "./index";
 import { gameUpdates, type GameUpdate } from "./schema";
 
-export type NewUpdate = Omit<GameUpdate, "emailed" | "createdAt">;
+export type NewUpdate = Omit<GameUpdate, "emailed" | "status" | "createdAt">;
 
 /** Where update requests are logged: the database once DATABASE_URL is set, else this server's memory (counts only). */
 export interface UpdateLog {

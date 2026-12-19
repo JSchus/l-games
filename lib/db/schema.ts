@@ -35,6 +35,8 @@ export const gameIdeas = pgTable(
     deviceId: text("device_id").notNull(),
     /** Whether the review email went out. */
     emailed: boolean("emailed").notNull().default(false),
+    /** Inbox status: new, planned, built or skipped. */
+    status: text("status").notNull().default("new"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("game_ideas_created_idx").on(t.createdAt), index("game_ideas_device_idx").on(t.deviceId, t.createdAt)],
@@ -137,6 +139,8 @@ export const gameUpdates = pgTable(
     /** Random id the page keeps on the device (no names or accounts); used to stop floods. */
     deviceId: text("device_id").notNull(),
     emailed: boolean("emailed").notNull().default(false),
+    /** Inbox status: new, planned, built or skipped. */
+    status: text("status").notNull().default("new"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("game_updates_created_idx").on(t.createdAt), index("game_updates_device_idx").on(t.deviceId, t.createdAt)],

@@ -25,6 +25,10 @@ A small arcade of kids' games at https://schuster.me/l-games (this Vercel projec
 - **Friends:** look up a friend's team by username (name, record and players; never their coins) and challenge them with a tactic; they accept with their own. The winner gets 50 coins and the other player 10. There's no chat. Limits: 20 challenges a day, 3 waiting per friend.
 - **How it's built:** the screens are shared in `public/sports-kit/`, and each game's `logic.js` holds its name, colours and words. All rules (rosters, market, season, seeded match simulation with no draws: penalties or overtime) are in `lib/sports.ts`; data is in `lib/db/sports-store.ts` (coins, ratings and season progress change in single SQL updates, so double taps can't spend twice or skip a match); API in `app/api/sports/[sport]/{state,play,team,challenges,challenges/[id]}`. Tables `sport_teams`, `sport_players`, `sport_challenges` (migration 0004).
 
+## Inbox (for grown-ups)
+
+`/l-games/inbox` lists every game idea and update request, newest first, with times in Chicago time and the sending device's short id, so you can tell kids apart without names. Each one has a status (🆕 New, 📋 Planned, ✅ Built, 🚫 Skipped), you can filter by status, and **📋 Copy for Claude** copies the full text, ready to paste into a Claude session. It's locked with a password set in Vercel as `INBOX_PASSWORD` (at least 8 characters; 10 wrong tries locks it for 15 minutes; **🔒 Lock the inbox** signs you out). Claude sessions can read the same list as JSON from `/api/inbox/export` on a Vercel preview deployment, which is behind Vercel sign-in.
+
 ## Suggest an update
 
 `/l-games/update` asks for changes to games that are already here: pick a game, pick a kind of update (add something new, harder, easier, rewards, looks or sounds, controls, fix something, other; each with a design tip), then write directions. Tapping a ready-made suggestion for that game (`SUGGESTIONS` in `lib/updates.ts`) starts the box from it. A short checklist helps write clear directions. Requests are logged in `game_updates` and emailed to `IDEAS_EMAIL_TO`, with limits of 5 per device and 30 in total per hour. It shows the same game-design lessons as "Create a new game", and the visit count is shared. `?game=<slug>` opens it with that game already picked.
@@ -49,4 +53,5 @@ All optional; set them in Vercel. Without them the games work, and the store and
 | `SITE_URL` | Where Stripe sends players back (default https://schuster.me). |
 | `RESEND_API_KEY` | Emails new game ideas (sending access, domain `mail.schuster.me`). |
 | `IDEAS_EMAIL_FROM` | Sender of idea emails (default `L Games <ideas@mail.schuster.me>`). |
+| `INBOX_PASSWORD` | Unlocks `/l-games/inbox` (at least 8 characters). Unset = the inbox stays locked. |
 | `IDEAS_EMAIL_TO` | Who reviews ideas, comma-separated (default: info@companychicago.com, jeff@jeffschuster.com and jeffsgotmilk@gmail.com, in `lib/env.ts`). |

@@ -3,7 +3,7 @@ import { and, eq, gt, sql } from "drizzle-orm";
 import { db } from "./index";
 import { gameIdeas, type GameIdea } from "./schema";
 
-export type NewIdea = Omit<GameIdea, "emailed" | "createdAt">;
+export type NewIdea = Omit<GameIdea, "emailed" | "status" | "createdAt">;
 
 /** Where ideas are logged: the database once DATABASE_URL is set, else this server's memory (counts only). */
 export interface IdeaLog {
