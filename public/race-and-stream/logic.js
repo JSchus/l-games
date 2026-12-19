@@ -49,6 +49,7 @@
   const TRACKS = [
     { id: "rookie", name: "Rookie Ring", emoji: "🌳", subs: 0, laps: 3, prize: 120, aiTop: 190 },
     { id: "desert", name: "Desert Dash", emoji: "🌵", subs: 1000, laps: 3, prize: 450, aiTop: 235 },
+    { id: "lava", name: "Lava Loop", emoji: "🌋", subs: 10000, laps: 3, prize: 1100, aiTop: 260 },
     { id: "city", name: "City Night", emoji: "🌃", subs: 100000, laps: 3, prize: 2500, aiTop: 285 },
     { id: "mountain", name: "Mountain Pass", emoji: "🏔️", subs: 1000000, laps: 3, prize: 10000, aiTop: 335 },
   ];
@@ -57,6 +58,7 @@
 
   const MILESTONES = [
     { subs: 1000, name: "1K subscribers", unlocks: "Live streaming and the Desert Dash track" },
+    { subs: 10000, name: "10K subscribers", unlocks: "The Lava Loop track 🌋" },
     { subs: 100000, name: "100K subscribers", unlocks: "City Night track and sponsor deals (+50% video money)" },
     { subs: 1000000, name: "1M subscribers", unlocks: "Mountain Pass track and the Gold Play Button 🏆" },
   ];

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 
@@ -35,15 +37,37 @@ describe("Race & Stream: the rules", () => {
   });
 
   it("unlocks tracks and live streaming with subscribers", () => {
-    expect(R.TRACKS.map((t: { subs: number }) => t.subs)).toEqual([0, 1000, 100000, 1000000]);
+    expect(R.TRACKS.map((t: { subs: number }) => t.subs)).toEqual([0, 1000, 10000, 100000, 1000000]);
     expect(R.trackUnlocked({ subs: 999 }, R.TRACKS[1])).toBe(false);
     expect(R.trackUnlocked({ subs: 1000 }, R.TRACKS[1])).toBe(true);
     expect(R.liveUnlocked({ subs: 999 })).toBe(false);
     expect(R.liveUnlocked({ subs: 1000 })).toBe(true);
-    expect(R.newMilestones(900, 120000).map((m: { subs: number }) => m.subs)).toEqual([1000, 100000]);
+    expect(R.newMilestones(900, 120000).map((m: { subs: number }) => m.subs)).toEqual([1000, 10000, 100000]);
     expect(R.newMilestones(1000, 2000)).toEqual([]);
-    expect(R.nextMilestone(5000).subs).toBe(100000);
+    expect(R.nextMilestone(5000).subs).toBe(10000);
+    expect(R.nextMilestone(20000).subs).toBe(100000);
     expect(R.nextMilestone(2e6)).toBeNull();
+  });
+
+  it("has the Lava Loop track at 10K subscribers, between Desert Dash and City Night", () => {
+    const lava = R.TRACKS.find((t: { id: string }) => t.id === "lava");
+    expect(lava).toMatchObject({ name: "Lava Loop", subs: 10000 });
+    expect(R.trackUnlocked({ subs: 9999 }, lava)).toBe(false);
+    expect(R.trackUnlocked({ subs: 10000 }, lava)).toBe(true);
+    const i = R.TRACKS.indexOf(lava);
+    expect(R.TRACKS[i - 1].prize).toBeLessThan(lava.prize);
+    expect(R.TRACKS[i + 1].prize).toBeGreaterThan(lava.prize);
+    expect(R.TRACKS[i - 1].aiTop).toBeLessThan(lava.aiTop);
+    expect(R.TRACKS[i + 1].aiTop).toBeGreaterThan(lava.aiTop);
+  });
+
+  it("gives every track a shape and a look on screen", () => {
+    const game = readFileSync(fileURLToPath(new URL("../public/race-and-stream/game.js", import.meta.url)), "utf8");
+    const block = (name: string) => game.slice(game.indexOf(`const ${name} = {`), game.indexOf("};", game.indexOf(`const ${name} = {`)));
+    for (const t of R.TRACKS as { id: string }[]) {
+      expect(block("SHAPES"), t.id).toContain(`${t.id}: [`);
+      expect(block("LOOK"), t.id).toContain(`${t.id}: {`);
+    }
   });
 
   it("pays more for better places and harder tracks, and saves a race clip", () => {
