@@ -22,7 +22,8 @@ const schema = z.object({
   /** Sender of the idea emails; must be on a domain verified in Resend. */
   IDEAS_EMAIL_FROM: z.string().default("L Games <ideas@mail.schuster.me>"),
   /** Password for the reviewers' inbox page (/l-games/inbox). Unset = the inbox stays locked. Never print it. */
-  INBOX_PASSWORD: z.string().min(8).optional(),
+  // Not length-checked here: a too-short password must only keep the inbox locked, never break other pages (see lib/inbox.ts).
+  INBOX_PASSWORD: z.string().optional(),
   /** Who reviews new game ideas: one or more addresses, separated by commas. */
   IDEAS_EMAIL_TO: z
     .string()
