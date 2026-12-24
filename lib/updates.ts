@@ -39,6 +39,13 @@ export const SUGGESTIONS: Record<string, string[]> = {
     "Add a leaderboard of the best dragon tamers.",
     "Add a second dragon to each world, so there are more to collect.",
   ],
+  "guard-the-bed": [
+    "Add a new thing for the Brick Badger to sell, like glass or bouncy blocks.",
+    "Add a new effect for the Potion Owl, like a higher jump or a shield.",
+    "Add a new island layout with more islands in the middle.",
+    "Add a new character to unlock with its own power.",
+    "Add teams of 2, so a computer friend plays on your side.",
+  ],
   "the-game": [
     "Add new blocks to build with, like glass, bricks or glowing lamps.",
     "Add a new creature that comes out at night.",
