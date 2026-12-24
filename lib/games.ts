@@ -14,6 +14,13 @@ export type Game = {
 
 export const GAMES: Game[] = [
   {
+    slug: "guard-the-bed",
+    title: "Guard the Bed",
+    blurb: "Build bridges, wall in your bed and break the other teams' beds. Last team standing wins!",
+    emoji: "🛏️",
+    added: "2026-12-24",
+  },
+  {
     slug: "gridiron-legends",
     title: "Gridiron Legends",
     blurb: "Build a football team, sign new players, win the Final and challenge your friends!",
