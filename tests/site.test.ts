@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 
 describe("the arcade", () => {
   it("has a folder with an index.html for every listed game, using /l-games paths", () => {
-    expect(GAMES.length).toBe(8);
+    expect(GAMES.length).toBe(9);
     for (const g of GAMES) {
       expect(g.slug).toMatch(/^[a-z0-9-]+$/);
       const file = `${root}public/${g.slug}/index.html`;
