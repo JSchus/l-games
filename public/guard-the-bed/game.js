@@ -145,6 +145,7 @@
     let last = performance.now();
     let shownMsg = 0;
     let shopKind = null;
+    let shopKey = "";
     let hudAt = 0;
     let ended = false;
 
@@ -177,7 +178,18 @@
     );
     let hitHeld = false;
     const stick = h("div.stick", { "aria-hidden": "true" }, h("div.knob", {}));
-    const pauseBtn = h("button.icon-btn", { "aria-label": "Pause", onclick: () => setPaused(!paused) }, "⏸");
+    const pauseBtn = h(
+      "button.icon-btn",
+      {
+        "aria-label": "Pause",
+        onpointerdown: (e) => {
+          e.preventDefault();
+          setPaused(!paused);
+        },
+        onkeydown: (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setPaused(!paused)),
+      },
+      "⏸",
+    );
     const pauseEl = h(
       "div.pause",
       { hidden: true },
@@ -259,6 +271,23 @@
     const onBlur = () => keys.clear();
     window.addEventListener("blur", onBlur);
 
+    /* Phones: fast taps (double-tap) and two thumbs at once (pinch) would zoom
+       the page and push the buttons off screen. Block both while playing. */
+    let lastTouchEnd = 0;
+    const noZoom = (e) => e.preventDefault();
+    const onTouchMove = (e) => e.preventDefault();
+    const onTouchEnd = (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd < 400) e.preventDefault();
+      lastTouchEnd = now;
+    };
+    document.addEventListener("gesturestart", noZoom, { passive: false });
+    document.addEventListener("gesturechange", noZoom, { passive: false });
+    document.addEventListener("dblclick", noZoom, { passive: false });
+    document.addEventListener("touchmove", onTouchMove, { passive: false });
+    document.addEventListener("touchend", onTouchEnd, { passive: false });
+    unzoom();
+
     function readKeys() {
       if (stickId !== null) return;
       const x = (keys.has("d") || keys.has("arrowright") ? 1 : 0) - (keys.has("a") || keys.has("arrowleft") ? 1 : 0);
@@ -272,12 +301,17 @@
       const kind = ended ? null : G.nearShop(m, you);
       if (kind !== shopKind) {
         shopKind = kind;
+        shopKey = "";
         shopEl.hidden = !kind;
         shopEl.dataset.kind = kind || "";
       }
       if (!kind) return;
       const mer = G.MERCHANTS[kind];
       const items = kind === "blocks" ? G.BLOCK_ITEMS : G.EFFECT_ITEMS;
+      // Rebuild only when something changes: rebuilding under a finger loses the tap.
+      const key = kind + items.map((it) => `${!!you.effects[it.id]}${G.canAfford(you, it.cost)}`).join();
+      if (key === shopKey) return;
+      shopKey = key;
       shopEl.replaceChildren(
         h("div.shop-head", {}, h("span.shop-emoji", {}, mer.emoji), h("div", {}, h("b", {}, mer.name), h("small", {}, mer.sells))),
         h(
@@ -287,7 +321,15 @@
             const owned = kind === "effects" && you.effects[it.id];
             return h(
               "button.item" + (owned ? ".owned" : ""),
-              { disabled: owned || !G.canAfford(you, it.cost), onclick: () => (input.buy = it.id), "data-item": it.id },
+              {
+                disabled: owned || !G.canAfford(you, it.cost),
+                "data-item": it.id,
+                onpointerdown: (e) => {
+                  e.preventDefault();
+                  input.buy = it.id;
+                },
+                onclick: (e) => e.detail === 0 && (input.buy = it.id), // keyboard only (Enter/Space); taps buy on pointerdown
+              },
               h("span.item-emoji", {}, it.emoji),
               h("span.item-text", {}, h("b", {}, it.name), h("small", {}, owned ? "✅ You have it" : costText(it.cost)), owned ? null : h("small.note", {}, it.note)),
               TOUCH ? null : h("kbd", {}, String(i + 1)),
@@ -375,6 +417,11 @@
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", onKey);
       window.removeEventListener("blur", onBlur);
+      document.removeEventListener("gesturestart", noZoom);
+      document.removeEventListener("gesturechange", noZoom);
+      document.removeEventListener("dblclick", noZoom);
+      document.removeEventListener("touchmove", onTouchMove);
+      document.removeEventListener("touchend", onTouchEnd);
       stopGame = () => {};
     };
     window.__guardTheBed = m; // for the browser tests
@@ -383,6 +430,15 @@
   /* ---------------------------------------------------------------- */
   /* Drawing                                                           */
   /* ---------------------------------------------------------------- */
+
+  /** Resets a pinch zoom (re-applying the viewport settings snaps iPhone Safari back). */
+  function unzoom() {
+    const meta = document.querySelector('meta[name="viewport"]');
+    if (!meta || !window.visualViewport || window.visualViewport.scale <= 1.01) return;
+    const content = meta.getAttribute("content");
+    meta.setAttribute("content", content + ", minimum-scale=1");
+    setTimeout(() => meta.setAttribute("content", content), 300);
+  }
 
   const STARS = Array.from({ length: 90 }, (_, i) => ({ x: (i * 97.3) % 1, y: (i * 61.7) % 1, s: 1 + (i % 3) }));
   const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif';
