@@ -39,6 +39,13 @@ export const SUGGESTIONS: Record<string, string[]> = {
     "Add a leaderboard of the best dragon tamers.",
     "Add a second dragon to each world, so there are more to collect.",
   ],
+  "cook-dynasty": [
+    "Add a new food to the menu, like tacos or milkshakes.",
+    "Add a new upgrade for the restaurant.",
+    "Add a VIP customer who pays extra but is in a hurry.",
+    "Add a new restaurant to unlock, like a pizza place or a food truck.",
+    "Add helpers you can hire who cook for you.",
+  ],
   "guard-the-bed": [
     "Add a new thing for the Brick Badger to sell, like glass or bouncy blocks.",
     "Add a new effect for the Potion Owl, like a higher jump or a shield.",

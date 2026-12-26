@@ -14,6 +14,13 @@ export type Game = {
 
 export const GAMES: Game[] = [
   {
+    slug: "cook-dynasty",
+    title: "Cook Dynasty",
+    blurb: "Grill, build and serve burgers before your customers get tired of waiting. Upgrade your restaurant!",
+    emoji: "🍔",
+    added: "2026-12-26",
+  },
+  {
     slug: "guard-the-bed",
     title: "Guard the Bed",
     blurb: "Build bridges, wall in your bed and break the other teams' beds. Last team standing wins!",
