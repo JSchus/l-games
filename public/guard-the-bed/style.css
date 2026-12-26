@@ -12,7 +12,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { margin: 0; color: var(--text); background: var(--bg); }
+html, body { margin: 0; color: var(--text); background: var(--bg); touch-action: manipulation; }
 body {
   font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
   min-height: 100dvh; -webkit-tap-highlight-color: transparent;
@@ -55,7 +55,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .unlock div { display: grid; }
 
 /* Match */
-.match { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.match { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.match button { touch-action: none; }
 .world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hud-top { position: absolute; top: 0; left: 0; right: 0; padding: calc(8px + env(safe-area-inset-top)) 10px 0; display: grid; gap: 6px; pointer-events: none; }
 .hud-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
